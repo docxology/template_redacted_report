@@ -8,6 +8,9 @@ No mocking frameworks are used.
 
 from __future__ import annotations
 
+from redacted_report import _proof_renderer as proof_renderer
+from redacted_report import kmyth_support
+
 import hashlib
 import json
 import os
@@ -200,7 +203,7 @@ def test_variant_generation_is_byte_deterministic(
 
 
 def test_config_declared_matrix_dimensions_match_implementation() -> None:
-    """docs/manuscript/config.yaml declares the style/background lists; bind them.
+    """manuscript/config.yaml declares the style/background lists; bind them.
 
     The config advertises the combinatoric space (render.redaction_visual);
     a style added or dropped in only one place would silently desynchronize
@@ -209,7 +212,7 @@ def test_config_declared_matrix_dimensions_match_implementation() -> None:
     import yaml
 
     config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "docs" / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+        (Path(__file__).resolve().parents[1] / "manuscript" / "config.yaml").read_text(encoding="utf-8")
     )
     declared = config["render"]["redaction_visual"]
     assert tuple(declared["redaction_styles"]) == tuple(p.name for p in visuals.REDACTION_VISUAL_STYLES)
@@ -223,7 +226,7 @@ def test_title_page_author_comes_from_manuscript_config(
     import yaml
 
     config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "docs" / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+        (Path(__file__).resolve().parents[1] / "manuscript" / "config.yaml").read_text(encoding="utf-8")
     )
     config_author = config["authors"][0]["name"]
     assert visuals.publication_author_and_date()[0] == config_author
@@ -278,7 +281,7 @@ def test_renderer_paginates_on_small_pages_and_skips_unknown_sections(
     segments, decisions = packet
     stressed = [*segments, RedactionSegment("s99", "UNCLASSIFIED", "Unmapped trailing segment.")]
     output_pdf = tmp_path / "stress.pdf"
-    renderer = visuals._ProofPDFRenderer(
+    renderer = proof_renderer._ProofPDFRenderer(
         output_pdf=output_pdf,
         style=normalize_redaction_style("blur"),
         background=normalize_pdf_background("blur"),
@@ -321,7 +324,7 @@ def test_rendered_pdf_text_layer_never_leaks_redacted_source_tokens(
         drawn_by_design |= _selector_tokens(segment.classification)
         drawn_by_design |= _selector_tokens(" ".join(segment.source_controls))
         redacted_tokens |= _selector_tokens(segment.text) - _selector_tokens(public_text)
-    for header, intro in visuals._SECTION_MAP.values():
+    for header, intro in proof_renderer._SECTION_MAP.values():
         drawn_by_design |= _selector_tokens(header) | _selector_tokens(intro)
     for decision in decisions:
         drawn_by_design |= _selector_tokens(decision.reason.replace("_", " "))
@@ -357,7 +360,7 @@ def test_rendered_pdf_text_layer_never_leaks_redacted_source_tokens(
 
 def test_redaction_parts_and_space_preserving_split() -> None:
     decisions = [RedactionDecision("s1", 0, 6, "privacy"), RedactionDecision("s1", 11, 15, "privacy")]
-    parts = visuals._redaction_parts("secret and tail end", decisions)
+    parts = proof_renderer._redaction_parts("secret and tail end", decisions)
 
     assert parts == (
         ("redaction", "secret"),
@@ -365,8 +368,8 @@ def test_redaction_parts_and_space_preserving_split() -> None:
         ("redaction", "tail"),
         ("text", " end"),
     )
-    assert visuals._split_keep_spaces("alpha beta") == ("alpha", " beta")
-    assert visuals._split_keep_spaces(" lead") == (" lead",)
+    assert proof_renderer._split_keep_spaces("alpha beta") == ("alpha", " beta")
+    assert proof_renderer._split_keep_spaces(" lead") == (" lead",)
 
 
 # --- Variant-matrix option branches ---
@@ -423,6 +426,73 @@ def test_verifier_accepts_real_pdfs_and_real_hash_manifests(stego_complete_dir: 
     assert summary["pdf_count"] == 32
     assert summary["hash_manifest_count"] == 16
     assert summary["kmyth_sidecar_count"] == 0
+
+
+def test_verifier_requires_explicit_base_only_selection(
+    base_variants_dir: tuple[Path, dict[str, object]], stego_complete_dir: Path
+) -> None:
+    base_dir, _matrix = base_variants_dir
+    base = verify_dev_variant_outputs(base_dir, require_steganography=False)
+    assert base["valid"] is True, base["errors"]
+    assert base["pdf_count"] == 16 and base["hash_manifest_count"] == 0
+    assert base["require_steganography"] is False
+    default = verify_dev_variant_outputs(base_dir)
+    assert default["valid"] is False
+    assert any("missing expected files" in error for error in default["errors"])
+    full = verify_dev_variant_outputs(stego_complete_dir)
+    assert full["valid"] is True and full["require_steganography"] is True
+    wrong_selection = verify_dev_variant_outputs(stego_complete_dir, require_steganography=False)
+    assert wrong_selection["valid"] is False
+    assert any("unexpected files" in error for error in wrong_selection["errors"])
+    for invalid in (None, 0, "false"):
+        with pytest.raises(ValueError, match="require_steganography must be a boolean"):
+            verify_dev_variant_outputs(base_dir, require_steganography=invalid)
+    with pytest.raises(ValueError, match="Kmyth sidecars require"):
+        verify_dev_variant_outputs(base_dir, require_steganography=False, require_kmyth_sidecars=True)
+
+
+def test_base_only_verifier_rejects_real_corruption_and_false_security_claims(
+    base_variants_dir: tuple[Path, dict[str, object]], tmp_path: Path
+) -> None:
+    base_dir, _matrix = base_variants_dir
+    output = tmp_path / "corrupted-base"
+    shutil.copytree(base_dir, output)
+    damaged = output / "blackout_on_white.pdf"
+    damaged.write_bytes(damaged.read_bytes() + b"actual changed bytes")
+    (output / "grayout_on_black.pdf").unlink()
+    (output / "unselected.hashes.json").write_text("{}")
+    matrix_path = output / "variant_matrix.json"
+    matrix = json.loads(matrix_path.read_text())
+    matrix["include_steganography"] = True
+    matrix["security_methods"] = ["unselected-security-claim"]
+    matrix["variants"][0]["security_methods"] = ["unselected-security-claim"]
+    matrix["variants"][0]["steganography_pdf_sha256"] = "a" * 64
+    matrix["variants"][0]["steganography_pdf_bytes"] = 17
+    matrix["variants"][0]["hash_manifest_sha256"] = "b" * 64
+    matrix["variants"][0]["hash_manifest_exists"] = True
+    matrix["variants"][1].pop("base_pdf_sha256")
+    matrix["variants"][1].pop("base_pdf_bytes")
+    matrix["variants"][0]["steganography_pdf"] = "blackout_on_white_steganography.pdf"
+    matrix_path.write_text(json.dumps(matrix))
+    check = verify_dev_variant_outputs(output, require_steganography=False)
+    assert check["valid"] is False
+    errors = check["errors"]
+    assert any("blackout_on_white.pdf: sha256 differs" in error for error in errors)
+    assert any("missing PDF: grayout_on_black.pdf" in error for error in errors)
+    assert any("unexpected files: unselected.hashes.json" in error for error in errors)
+    assert any("matrix does not declare base-only proofs" in error for error in errors)
+    assert any("bad steganography_pdf filename" in error for error in errors)
+    assert any("base-only matrix claims security methods" in error for error in errors)
+    assert any("missing base_pdf_sha256 custody" in error for error in errors)
+    assert any("missing base_pdf_bytes custody" in error for error in errors)
+    assert any("base-only security methods" in error for error in errors)
+    for field in (
+        "steganography_pdf_sha256",
+        "steganography_pdf_bytes",
+        "hash_manifest_sha256",
+        "hash_manifest_exists",
+    ):
+        assert any(f"base-only {field} claim" in error for error in errors)
 
 
 def test_verifier_reports_missing_matrix_and_unparseable_matrix(tmp_path: Path) -> None:
@@ -664,8 +734,8 @@ def test_kmyth_help_and_seal_probe_succeed_with_real_tool(tmp_path: Path) -> Non
         "    open(argv[argv.index('--output') + 1], 'w').write('sealed')\n",
     )
 
-    assert visuals._kmyth_help_error(tool) == ""
-    assert visuals._kmyth_seal_probe_error(tool, timeout_seconds=10) == ""
+    assert kmyth_support.kmyth_help_error(tool) == ""
+    assert kmyth_support.kmyth_seal_probe_error(tool, timeout_seconds=10) == ""
 
 
 def test_kmyth_helpers_report_failures_oserrors_and_missing_sidecars(tmp_path: Path) -> None:
@@ -675,18 +745,18 @@ def test_kmyth_helpers_report_failures_oserrors_and_missing_sidecars(tmp_path: P
     silent = _write_executable(tmp_path / "kmyth-silent", "pass\n")
     missing = tmp_path / "kmyth-missing"
 
-    assert "tpm unavailable" in visuals._kmyth_help_error(failing)
-    assert "tpm unavailable" in visuals._kmyth_seal_probe_error(failing, timeout_seconds=10)
-    assert "did not write a sidecar" in visuals._kmyth_seal_probe_error(silent, timeout_seconds=10)
-    assert visuals._kmyth_help_error(missing) != ""
-    assert visuals._kmyth_seal_probe_error(missing, timeout_seconds=10) != ""
+    assert "tpm unavailable" in kmyth_support.kmyth_help_error(failing)
+    assert "tpm unavailable" in kmyth_support.kmyth_seal_probe_error(failing, timeout_seconds=10)
+    assert "did not write a sidecar" in kmyth_support.kmyth_seal_probe_error(silent, timeout_seconds=10)
+    assert kmyth_support.kmyth_help_error(missing) != ""
+    assert kmyth_support.kmyth_seal_probe_error(missing, timeout_seconds=10) != ""
 
 
 @pytest.mark.slow
 def test_kmyth_seal_probe_times_out_on_hung_tool(tmp_path: Path) -> None:
     sleeper = _write_executable(tmp_path / "kmyth-sleep", "import time\ntime.sleep(5)\n")
 
-    assert visuals._kmyth_seal_probe_error(sleeper, timeout_seconds=1) != ""
+    assert kmyth_support.kmyth_seal_probe_error(sleeper, timeout_seconds=1) != ""
 
 
 def test_resolve_kmyth_status_reports_unrunnable_and_runnable_tools(
@@ -710,7 +780,7 @@ def test_resolve_kmyth_status_reports_unrunnable_and_runnable_tools(
         def summary(self) -> str:
             return "kmyth tools discovered"
 
-    unrunnable = visuals._resolve_kmyth_status(
+    unrunnable = kmyth_support.resolve_kmyth_status(
         include_kmyth=True,
         binary_dir=tmp_path,
         seal_probe_timeout_seconds=5,
@@ -720,7 +790,7 @@ def test_resolve_kmyth_status_reports_unrunnable_and_runnable_tools(
     assert unrunnable["tools_runnable"] is False
     assert "not runnable" in str(unrunnable["summary"])
 
-    runnable = visuals._resolve_kmyth_status(
+    runnable = kmyth_support.resolve_kmyth_status(
         include_kmyth=True,
         binary_dir=tmp_path,
         seal_probe_timeout_seconds=10,

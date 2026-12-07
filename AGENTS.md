@@ -2,28 +2,27 @@
 
 ## Ground truth
 
-Configuration lives in `docs/manuscript/config.yaml`; invented public redaction fixtures live in `data/`; reusable release-audit logic lives in `src/redacted_report/`.
+Configuration lives in `manuscript/config.yaml`; invented public redaction fixtures live in `data/`; reusable release-audit logic lives in `src/redacted_report/`.
 
 ## Commands
 
-From a clean checkout, follow the [locked development setup](docs/tests.md)
-before using the coverage command. It requires the project's `dev` extra.
+The block below is monorepo-root only. Standalone preparation and local writer,
+test, SDK-validator, and optional proof commands are in
+[`README.md`](README.md#standalone-project-commands); do not infer a monorepo
+ancestor or silently drop a requested provenance capability.
 
 ```bash
-uv run pytest tests --cov=src --cov-fail-under=90
-uv run python scripts/01_generate_release_artifacts.py
-uv run python scripts/02_build_figures.py
+uv run pytest projects/templates/template_redacted_report/tests --cov=projects/templates/template_redacted_report/src --cov-fail-under=90
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_redacted_report --project-only
+uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_redacted_report
+uv run python scripts/pipeline/stage_04_validate.py --project templates/template_redacted_report
 ```
-
-Use the [render guide](docs/rendering.md) to register the standalone checkout
-and invoke the template render/validate stages. See the
-[proof commands](docs/commands.md) for the optional template tooling.
 
 ## Contracts and boundaries
 
 Keep this exemplar limited to lawful redaction, declassification support, public-records release review, taxonomy normalization, source-safe ledgers, reviewer approval gates, sanitized packet export, and source-protection auditing. Do not add targeting, collection, evasion, or surveillance operational guidance. All committed examples must be invented fixtures.
 
-Stage 02 runs the scripts declared by `docs/manuscript/config.yaml` →
+Stage 02 runs the scripts declared by `manuscript/config.yaml` →
 `analysis.scripts`, in order: `scripts/01_generate_release_artifacts.py`, then
 `scripts/02_build_figures.py`. The first script delegates loading, policy
 application, source-safe projection, and canonical JSON writing to
@@ -32,4 +31,4 @@ they may expose sanitized metadata and cryptographic hashes, never source spans,
 review rationales, or the in-memory narrative packet. The second script renders
 the deterministic exemplar figures via `src/redacted_report/figures.py`.
 
-Decision memory and verifier hardening follow the monorepo's `docs/rules/memory_and_decision_records.md` (not shipped in this standalone repository): use nearby `WHY:` comments only for surprising local choices, keep volatile numbers generated (not transcribed into prose), and pair every verifier-like gate (hash manifests, PDF proof verification, redaction ledgers) with a negative control — as the known-bad crafted-file cases in `tests/test_visuals_coverage.py` do.
+Decision memory and verifier hardening follow the monorepo's [decision records guide](https://github.com/docxology/template/blob/main/docs/rules/memory_and_decision_records.md): use nearby `WHY:` comments only for surprising local choices, keep volatile numbers generated (not transcribed into prose), and pair every verifier-like gate (hash manifests, PDF proof verification, redaction ledgers) with a negative control — as the known-bad crafted-file cases in `tests/test_visuals_coverage.py` do.
