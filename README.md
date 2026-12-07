@@ -1,5 +1,7 @@
 # template_redacted_report
 
+**Publication:** template_redacted_report — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.21298890](https://doi.org/10.5281/zenodo.21298890) · [Cite this work](CITATION.cff)
+
 `template_redacted_report` is a public exemplar for redacted release reports, disclosure control, and source-protection review. It is designed for lawful, accountable release workflows in intelligence, security, legal, or public-records contexts without publishing sensitive operational content.
 
 ![Disclosure-control and redaction workflow from source review and authority decisions through hash ledgers, residual-risk gates, and sanitized public release](output/figures/redaction_flow.png)
