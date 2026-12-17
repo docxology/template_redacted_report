@@ -4,7 +4,7 @@
 
 ![Disclosure-control and redaction workflow from source review and authority decisions through hash ledgers, residual-risk gates, and sanitized public release](output/figures/redaction_flow.png)
 
-Run via the template monorepo from the repository root with `uv run python scripts/pipeline/stage_01_test.py --project templates/template_redacted_report --project-only`, then generate the canonical audit artifacts with `uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_redacted_report`. Copy `manuscript/config.yaml.example` to `manuscript/config.yaml` in forks and preserve template integrity.
+Run via the template monorepo from the repository root with `uv run python scripts/pipeline/stage_01_test.py --project templates/template_redacted_report --project-only`, then generate the canonical audit artifacts with `uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_redacted_report`. See the [standalone configuration example](docs/manuscript/config.yaml.example) and the [documentation index](docs/README.md).
 
 ### Standalone project commands
 
@@ -18,11 +18,11 @@ and an intended candidate version is not an available PyPI release.
 ```bash
 : "${TEMPLATE_SDK_WHEEL:?Set the absolute path to the genuine matching SDK wheel}"
 uv venv --python 3.14 .venv
-uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
+uv pip install --no-sources --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
 .venv/bin/python -I -m pytest tests/ --cov=src --cov-fail-under=90
 .venv/bin/python scripts/01_generate_release_artifacts.py
 .venv/bin/python scripts/02_build_figures.py
-.venv/bin/python -I -m infrastructure.validation.cli prerender manuscript --repo-root .
+.venv/bin/python -I -m infrastructure.validation.cli prerender docs/manuscript --repo-root .
 ```
 
 Development proofs remain opt-in: from this root,
@@ -83,9 +83,9 @@ The canonical renderer is https://github.com/docxology/template with `--project 
 
 ## Configuration
 
-Primary configuration lives in `manuscript/config.yaml`; forkable defaults live in `manuscript/config.yaml.example`. Public example segments, redaction decisions, release-policy name, and invented review records live in `data/example_segments.json`; they contain invented fixture text only.
+Primary configuration lives in [`docs/manuscript/config.yaml`](docs/manuscript/config.yaml); forkable defaults live in [the example](docs/manuscript/config.yaml.example). Public example segments, redaction decisions, release-policy name, and invented review records live in `data/example_segments.json`; they contain invented fixture text only.
 
-`manuscript/config.yaml` declares two normal Stage 02 analysis scripts, run in
+The manuscript configuration declares two normal Stage 02 analysis scripts, run in
 order: `scripts/01_generate_release_artifacts.py`, then
 `scripts/02_build_figures.py`. The first loads the fixture through the
 typed `src/redacted_report/artifacts.py` contract, applies
@@ -117,7 +117,7 @@ Kmyth TPM sidecar sealing is optional and disabled by default. To request `.ski`
 
 ## Tests
 
-Run:
+See the [native verification guide](docs/tests.md) for the standalone gate. From the Template monorepo root:
 
 ```bash
 uv run pytest projects/templates/template_redacted_report/tests --cov=projects/templates/template_redacted_report/src --cov-fail-under=90
@@ -138,7 +138,4 @@ The clean-fork helper `scripts/audit/copy_exemplar.py` belongs to a [docxology/t
 
 ## Optional hardening
 
-Default CI builds this template's wheel and runs focused behavioral tests. Further
-hardening can add adversarial residual-disclosure checks and independent human release review. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
-and the evidence each lane establishes.
+Template's [functional CI and hardening](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/development/ci.md) describes the monorepo checks and their evidence. Residual-disclosure assessment and independent human release review remain separate from the local test suite.

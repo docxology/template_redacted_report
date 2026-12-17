@@ -3,6 +3,14 @@
 Design decisions and verification notes for the `template_redacted_report`
 exemplar. The root contract is [`../AGENTS.md`](../AGENTS.md).
 
+## Guides
+
+- [Python and command interfaces](api/README.md)
+- [Invented fixtures](fixtures.md) and [implementation](implementation.md)
+- [Analysis and proof commands](commands.md) and [native verification](tests.md)
+- [Manuscript source](manuscript/README.md) and [pinned render workflow](rendering.md)
+- [Standalone fork and publishing metadata](standalone.md)
+
 ## Design decisions
 
 ### Text-free public projections
@@ -26,8 +34,8 @@ engine, then update the prose table to the newly measured values.
 `src/redacted_report/figures.py` renders the two declared figure types
 (`domain_profile.yaml` `figure_types`) with matplotlib. Determinism requires:
 fixed `svg.hashsalt`, no randomness, fixed canvas/palette, and stripping the
-live `<dc:date>` SVG metadata line. `tests/test_figures.py` asserts the
-tracked `output/figures/` evidence equals a fresh build byte-for-byte.
+live `<dc:date>` SVG metadata line. `tests/test_figures.py` checks reproducible bytes between builds in one environment, plus
+registry and geometry agreement against the tracked evidence.
 
 ### Organization-specific policies
 
