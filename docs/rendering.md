@@ -4,15 +4,14 @@ Install uv, Git, Pandoc 3.14, and XeLaTeX. The slide renderer uses the
 Pandoc Lua caption API. The pinned template provides
 `scripts/shell/setup-system-deps.sh --check` to check the system tools. Run
 these commands from the root of a clean clone of this project. The native step
-uses the project's pinned Python and locked dependencies.
+uses the [project environment and matching SDK](../README.md#standalone-project-commands).
 
 ```bash
-uv sync --locked --extra dev
-uv run --no-sync python scripts/01_generate_release_artifacts.py
-uv run --no-sync python scripts/02_build_figures.py
+.venv/bin/python scripts/01_generate_release_artifacts.py
+.venv/bin/python scripts/02_build_figures.py
 ```
 
-The first command after setup generates
+The first command generates
 `output/reports/redaction_audit.json` and `output/data/release_ledger.json`.
 The second generates the two figures and their registry in `output/figures/`.
 The only report source is [the manuscript directory](manuscript/README.md).

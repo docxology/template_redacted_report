@@ -9,4 +9,6 @@ sorted-key JSON with a final newline for byte-deterministic reruns.
 
 `visuals.py` is the public visualization façade and owns report-level figure
 composition. `_proof_renderer.py` contains the focused proof-PDF renderer and
-segment/redaction drawing primitives, avoiding a monolithic rendering module.
+segment/redaction drawing primitives. `profiles.py` owns visual settings,
+`publication_meta.py` supplies the byline, and `kmyth_support.py` checks the
+optional sealing toolchain. See the [export and serialization contracts](api/README.md).
