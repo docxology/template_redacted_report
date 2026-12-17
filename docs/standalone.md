@@ -23,8 +23,8 @@ Use this exemplar for lawful release-review and redaction workflows outside the 
 3. Configure the lawful classification taxonomy, release ceiling, residual-risk patterns, and required reviewer roles for your organization.
 4. Replace invented review records with cleared approval records that do not expose source text.
 5. Update `docs/manuscript/config.yaml`, `domain_profile.yaml`, and `experiment_plan.yaml`.
-6. Install the locked dependencies and [run the tests](tests.md) before generating a release report.
-7. Run `uv run python scripts/01_generate_release_artifacts.py`; inspect the text-free
+6. Prepare the [matching SDK and development dependencies](../README.md#standalone-project-commands) and [run the tests](tests.md) before generating a release report.
+7. Run `.venv/bin/python scripts/01_generate_release_artifacts.py`; inspect the text-free
    audit and hashed ledger before any separate narrative-publication step.
 
 Never commit real classified, privileged, or source-identifying material to a public fork.

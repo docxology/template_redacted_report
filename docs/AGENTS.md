@@ -7,7 +7,9 @@ exemplar.
 | --- | --- |
 | `README.md` | Quick orientation: design decisions, verification workflow, boundary rules. |
 | [`../AGENTS.md`](../AGENTS.md) | Root exemplar contract: ground truth, commands, boundaries. |
-| [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) | Manuscript editing rules (prose focus, figure protocol). |
+| [Manuscript guidance](manuscript/AGENTS.md) | Manuscript editing rules (prose focus, figure protocol). |
+
+For checked Python exports and command boundaries, use the [interface guide](api/README.md).
 
 ## When to update
 
