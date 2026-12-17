@@ -202,8 +202,8 @@ def test_variant_generation_is_byte_deterministic(
     assert digest == sample["base_pdf_sha256"]
 
 
-def test_config_declared_matrix_dimensions_match_implementation() -> None:
-    """manuscript/config.yaml declares the style/background lists; bind them.
+def test_config_declared_matrix_dimensions_match_implementation(manuscript_dir: Path) -> None:
+    """The manuscript config declares the style and background lists.
 
     The config advertises the combinatoric space (render.redaction_visual);
     a style added or dropped in only one place would silently desynchronize
@@ -211,9 +211,7 @@ def test_config_declared_matrix_dimensions_match_implementation() -> None:
     """
     import yaml
 
-    config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "manuscript" / "config.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((manuscript_dir / "config.yaml").read_text(encoding="utf-8"))
     declared = config["render"]["redaction_visual"]
     assert tuple(declared["redaction_styles"]) == tuple(p.name for p in visuals.REDACTION_VISUAL_STYLES)
     assert tuple(declared["pdf_backgrounds"]) == tuple(p.name for p in visuals.PDF_BACKGROUND_MODES)
@@ -221,13 +219,12 @@ def test_config_declared_matrix_dimensions_match_implementation() -> None:
 
 def test_title_page_author_comes_from_manuscript_config(
     base_variants_dir: tuple[Path, dict[str, object]],
+    manuscript_dir: Path,
 ) -> None:
     """Proof-PDF bylines must trace to config.yaml, never a hardcoded scaffold author."""
     import yaml
 
-    config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "manuscript" / "config.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((manuscript_dir / "config.yaml").read_text(encoding="utf-8"))
     config_author = config["authors"][0]["name"]
     assert visuals.publication_author_and_date()[0] == config_author
     output_dir, _result = base_variants_dir
