@@ -7,8 +7,11 @@ builds the comprehensive packet in memory under the declared intelligence
 policy, and exports a text-free audit plus hashed ledger. The serializer uses
 sorted-key JSON with a final newline for byte-deterministic reruns.
 
-`visuals.py` is the public visualization façade and owns report-level figure
-composition. `_proof_renderer.py` contains the focused proof-PDF renderer and
-segment/redaction drawing primitives. `profiles.py` owns visual settings,
-`publication_meta.py` supplies the byline, and `kmyth_support.py` checks the
-optional sealing toolchain. See the [export and serialization contracts](api/README.md).
+`figures.py` owns the two manuscript figures and their registry.
+`scripts/02_build_figures.py` calls that module to write PNG and SVG pairs
+and the registry under `output/figures/`.
+
+`visuals.py` is the separate development PDF interface.
+`_proof_renderer.py` renders those PDFs, `profiles.py` supplies their
+visual settings, and `publication_meta.py` resolves their byline. See the
+[export and serialization contracts](api/README.md).
