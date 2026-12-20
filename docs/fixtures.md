@@ -1,9 +1,18 @@
-# data - template_redacted_report
+# Invented release fixture
 
-Invented public redaction fixtures live here. Keep segments, redaction decisions, and review records synthetic or cleared; do not commit high-side source text.
+The tracked [example fixture](../data/example_segments.json) uses invented
+segments, decisions, and review records. Use invented or cleared material
+in public forks. Keep restricted source text out of the repository.
 
-`example_segments.json` is loaded by a strict typed contract. Segment IDs,
-source-control labels, roles, and release authority must be public-safe
-identifiers; the release policy must be `intelligence_release_review`, the
-ceiling must match that policy, and public replacements must remain the literal
-`[REDACTED]` token.
+`load_release_fixture()` converts the JSON to typed records and checks the
+relationships among them. The demonstration loader requires
+`intelligence_release_review` and its matching public ceiling. It requires
+public-safe identifiers for segments, controls, review roles, and release
+authority, and it uses the literal `[REDACTED]` replacement. A missing input
+file raises `FileNotFoundError`. Invalid JSON or fixture records raise
+`ReleaseInputError`.
+
+The audit package exposes [additional declared policies](api/README.md)
+for cleared typed inputs. The demonstration loader keeps its fixed policy.
+A fork using another policy must supply a loader that implements its own
+review contract and pass the typed records and policy to the audit engine.
