@@ -16,6 +16,13 @@ Additional locations are config-declared publication evidence; the central index
 
 <!-- END:PUBLICATION_INDEX -->
 
+The generated block records the **0.1.0** deposit. Its historical config
+version label and deposited version DOI refer to that release.
+[`docs/manuscript/config.yaml`](manuscript/config.yaml) sets
+`paper.version` and `publication.intended_version` to **0.2.0** and marks
+the intended version as unreleased. The concept DOI identifies the release
+series. The version DOI identifies the 0.1.0 deposit.
+
 Use this exemplar for lawful release-review and redaction workflows outside the monorepo.
 
 1. Fork or clone this repository.
@@ -23,7 +30,9 @@ Use this exemplar for lawful release-review and redaction workflows outside the 
 3. Configure the lawful classification taxonomy, release ceiling, residual-risk patterns, and required reviewer roles for your organization.
 4. Replace invented review records with cleared approval records that do not expose source text.
 5. Update `docs/manuscript/config.yaml`, `domain_profile.yaml`, and `experiment_plan.yaml`.
-6. Prepare the [matching SDK and development dependencies](../README.md#standalone-project-commands) and [run the tests](tests.md) before generating a release report.
+6. Install the [matching SDK wheel and development dependencies](../README.md#standalone-project-commands)
+   in the standalone environment, then [run the tests](tests.md) before
+   generating a report. The intended package version is local release metadata.
 7. Run `.venv/bin/python scripts/01_generate_release_artifacts.py`; inspect the text-free
    audit and hashed ledger before any separate narrative-publication step.
 
@@ -34,11 +43,13 @@ Never commit real classified, privileged, or source-identifying material to a pu
 
 Set the metadata in [`docs/manuscript/config.yaml`](manuscript/config.yaml).
 From the pinned template checkout with the report registered as described
-in the [render guide](rendering.md), pass the config explicitly to the
-publishing-status tool.
+in the [render guide](rendering.md), pass the report root and its standalone
+config explicitly. The commands update and check the generated status block
+in the report's root `README.md`. They operate on local metadata and
+perform no publication step.
 
 ```bash
-report_root="$(realpath projects/working/template_redacted_report)"
+report_root="$(cd projects/working/template_redacted_report && pwd -P)"
 uv run --no-sync python -m infrastructure.publishing.status_report \
   --project "$report_root" --config "$report_root/docs/manuscript/config.yaml" --write
 uv run --no-sync python -m infrastructure.publishing.status_report \
