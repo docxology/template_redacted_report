@@ -22,3 +22,12 @@ The native tests and the proof PDF byline lookup use the SDK to resolve the
 tracked manuscript. The standalone export uses `docs/manuscript/`, and the
 monorepo uses `manuscript/`. The byline test compares the generated PDF
 with the author declared in that project's configuration.
+
+## Archived test summary
+
+The [retained test summary](https://github.com/docxology/template_redacted_report/blob/aa81819ff14afb587358627aaabb3dccef59df35/output/reports/test_results.json)
+matches the report committed in the
+[August 2026 Template history](https://github.com/docxology/template/commit/3b0a297b15de29c8038059c63df35a9762f28749).
+Its counts and coverage describe that stored result. The report has no test
+command, environment, or source revision for the original run. Use the native
+gate above to verify the checkout you are reviewing.
