@@ -14,6 +14,12 @@ and documentation completion.
 
 ### Fixed
 
+The standalone documentation fix below was recorded on
+[2026-10-26](https://github.com/docxology/template_redacted_report/commit/cc7d600e736d2b8683e0b60dac6e75080506d51a)
+under the existing August heading. Use the
+[current standalone setup](../README.md#standalone-project-commands) for a fresh
+checkout.
+
 - Standalone-repository documentation: `README.md`, `AGENTS.md`,
   `docs/README.md`, `scripts/README.md`, `TODO.md`, `STANDALONE.md`, and the
   project skill now give commands that exist in this repository
