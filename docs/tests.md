@@ -1,6 +1,6 @@
 # Native verification
 
-Tests cover release-audit behavior, redaction edge cases, residual-risk detection, source-safe ledgers, hash manifests, reviewer gates, typed fixture loading, canonical two-run JSON equality, real CLI execution, malformed/missing input failures, and unique-canary proof that source spans never reach public artifacts.
+Tests cover release-audit behavior, redaction edge cases, residual-risk detection, source-safe ledgers, hash manifests, reviewer gates, typed fixture loading, canonical two-run JSON equality, real CLI execution, malformed/missing input failures, and checks that an invented canary and fixture segment text are absent from the two generated JSON outputs.
 
 From the repository root, prepare the [matching SDK and development environment](../README.md#standalone-project-commands)
 and run the coverage gate. The configured pytest defaults include strict
