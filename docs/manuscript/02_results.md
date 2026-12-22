@@ -60,12 +60,13 @@ This allows downstream verification that the public release matches the audited 
 ## Review Gate
 
 The release gate requires three reviewer roles: originator, classification reviewer, and release authority. Each reviewer provides a non-empty rationale. The fixture reviews all approve, yielding:
-The complementary input is also enforced: missing roles or empty rationales mean the release gate fails closed.
 
 - **Approved**: true.
 - **Approval count**: 3.
 - **Required roles present**: classification_reviewer, originator, release_authority.
 - **Findings**: none.
+
+The complementary input is also enforced: missing roles or empty rationales mean the release gate fails closed.
 
 The `final_release_recommended` flag is true only when the packet is releasable, the review gate is approved, and no blocking warnings remain.
 
