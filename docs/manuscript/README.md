@@ -1,7 +1,12 @@
 # manuscript - template_redacted_report
 
-The [abstract](00_abstract.md), [methods](01_methods.md), and
-[results](02_results.md) describe the invented release-review fixture.
+Read the invented release-review fixture in source order.
+
+1. [Abstract](00_abstract.md)
+2. [Introduction and methods](01_methods.md)
+3. [Results](02_results.md#results) and [discussion](02_results.md#discussion),
+   including [limitations](02_results.md#limitations)
+
 The [configuration](config.yaml), [preamble](preamble.md), and
 [bibliography](references.bib) accompany the source. The tracked figures
 and source-safe audit records come from the [Stage 02 commands](../commands.md).
