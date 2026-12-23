@@ -1,4 +1,4 @@
-"""Publication byline sourced from the canonical manuscript configuration.
+"""Publication byline sourced from ``manuscript/config.yaml``.
 
 The visual proof PDFs stamp authorship on every title page and into the
 steganography metadata; sourcing it here keeps a single source of truth
@@ -11,16 +11,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+_CONFIG_PATH = Path(__file__).resolve().parents[2] / "manuscript" / "config.yaml"
+
 
 def publication_author_and_date() -> tuple[str, str]:
     """Return (author name, paper date) from the manuscript config."""
     try:
         import yaml
-        from infrastructure.core.project_paths import resolve_source_manuscript_dir
 
-        project_root = Path(__file__).resolve().parents[2]
-        config_path = resolve_source_manuscript_dir(project_root) / "config.yaml"
-        data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+        data = yaml.safe_load(_CONFIG_PATH.read_text(encoding="utf-8")) or {}
         authors = data.get("authors") or []
         name = str(authors[0].get("name", "")) if authors else ""
         date = str((data.get("paper") or {}).get("date", ""))

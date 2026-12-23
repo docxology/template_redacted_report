@@ -60,13 +60,12 @@ This allows downstream verification that the public release matches the audited 
 ## Review Gate
 
 The release gate requires three reviewer roles: originator, classification reviewer, and release authority. Each reviewer provides a non-empty rationale. The fixture reviews all approve, yielding:
+The complementary input is also enforced: missing roles or empty rationales mean the release gate fails closed.
 
 - **Approved**: true.
 - **Approval count**: 3.
 - **Required roles present**: classification_reviewer, originator, release_authority.
 - **Findings**: none.
-
-The complementary input is also enforced: missing roles or empty rationales mean the release gate fails closed.
 
 The `final_release_recommended` flag is true only when the packet is releasable, the review gate is approved, and no blocking warnings remain.
 
@@ -79,7 +78,7 @@ The development proof matrix produces sixteen base PDFs (four redaction styles Ã
 - Hash manifest filename and SHA-256.
 - Kmyth sidecar count and filenames (when Kmyth is available).
 
-![Development proof matrix: four redaction styles (blackout, whiteout, grayout, blur) rendered across four PDF backgrounds (white, gray, black, blur); every one of the sixteen cells applies the identical source-safe redaction decisions.](../../output/figures/disclosure_control_matrix.png){#fig:disclosure_control_matrix}
+![Development proof matrix: four redaction styles (blackout, whiteout, grayout, blur) rendered across four PDF backgrounds (white, gray, black, blur); every one of the sixteen cells applies the identical source-safe redaction decisions.](../output/figures/disclosure_control_matrix.png){#fig:disclosure_control_matrix}
 
 [@fig:disclosure_control_matrix] renders the sixteen style-background combinations; only the visual token and the page background differ between cells.
 
