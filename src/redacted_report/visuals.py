@@ -373,6 +373,24 @@ def verify_dev_variant_outputs(
                     errors,
                     f"{variant_id}: missing base_pdf_sha256 custody",
                 )
+            else:
+                for field in ("base_pdf_sha256", "steganography_pdf_sha256", "hash_manifest_sha256"):
+                    _expect(
+                        _is_sha256_digest(variant.get(field)),
+                        errors,
+                        f"{variant_id}: missing {field} digest custody",
+                    )
+                for field in ("base_pdf_bytes", "steganography_pdf_bytes"):
+                    _expect(
+                        _is_positive_int(variant.get(field)),
+                        errors,
+                        f"{variant_id}: missing {field} custody",
+                    )
+                _expect(
+                    variant.get("hash_manifest_exists") is True,
+                    errors,
+                    f"{variant_id}: missing hash_manifest_exists record",
+                )
             _verify_pdf_file(
                 base_path,
                 variant.get("base_pdf_sha256"),
@@ -659,6 +677,14 @@ def _expect(condition: bool, errors: list[str], message: str) -> None:
         errors.append(message)
 
 
+def _is_sha256_digest(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(char in "0123456789abcdefABCDEF" for char in value)
+
+
+def _is_positive_int(value: object) -> bool:
+    return type(value) is int and value > 0
+
+
 def _verify_pdf_file(
     path: Path,
     expected_sha256: object,
@@ -673,9 +699,13 @@ def _verify_pdf_file(
     if path.stat().st_size <= 0:
         errors.append(f"empty PDF: {path.name}")
         return
-    if isinstance(expected_bytes, int) and path.stat().st_size != expected_bytes:
+    if not _is_positive_int(expected_bytes):
+        errors.append(f"{path.name}: matrix is missing a positive byte size")
+    elif path.stat().st_size != expected_bytes:
         errors.append(f"{path.name}: byte size differs from matrix")
-    if isinstance(expected_sha256, str) and _file_sha256(path) != expected_sha256:
+    if not _is_sha256_digest(expected_sha256):
+        errors.append(f"{path.name}: matrix is missing a 64-character sha256 digest")
+    elif _file_sha256(path) != str(expected_sha256).lower():
         errors.append(f"{path.name}: sha256 differs from matrix")
     try:
         page_count = (page_counter or _pdf_page_count)(path)
@@ -696,7 +726,9 @@ def _verify_hash_manifest(
     if not path.exists():
         errors.append(f"missing hash manifest: {path.name}")
         return
-    if isinstance(expected_manifest_sha256, str) and _file_sha256(path) != expected_manifest_sha256:
+    if not _is_sha256_digest(expected_manifest_sha256):
+        errors.append(f"{path.name}: matrix is missing a 64-character sha256 digest")
+    elif _file_sha256(path) != str(expected_manifest_sha256).lower():
         errors.append(f"{path.name}: sha256 differs from matrix")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))

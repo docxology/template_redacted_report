@@ -18,9 +18,9 @@ that `analysis.scripts` in [the manuscript config](manuscript/config.yaml)
 names `01_generate_release_artifacts.py` and `02_build_figures.py` in order
 and that both entry points exist.
 
-The native tests and the proof PDF byline lookup use the SDK to resolve the
-tracked manuscript. The standalone export uses `docs/manuscript/`, and the
-monorepo uses `manuscript/`. The byline test compares the generated PDF
+The native tests and the proof PDF byline lookup resolve the tracked manuscript
+from the repository layout: the standalone export uses `docs/manuscript/`, and
+the monorepo uses `manuscript/`. The byline test compares the generated PDF
 with the author declared in that project's configuration.
 
 ## Archived test summary

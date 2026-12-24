@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -19,9 +20,6 @@ from redacted_report import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MANUSCRIPT_DIR = PROJECT_ROOT / "manuscript"
-RESULTS_MD = MANUSCRIPT_DIR / "02_results.md"
-METHODS_MD = MANUSCRIPT_DIR / "01_methods.md"
 EXAMPLE_INPUT = PROJECT_ROOT / "data" / "example_segments.json"
 FIGURES_DIR = PROJECT_ROOT / "output" / "figures"
 
@@ -50,9 +48,9 @@ def test_ledger_schema_fails_closed_on_change(tmp_path: Path) -> None:
     assert fixture.policy.name == "intelligence_release_review"
 
 
-def test_manuscript_measured_table_matches_regenerated_audit(tmp_path: Path) -> None:
+def test_manuscript_measured_table_matches_regenerated_audit(tmp_path: Path, manuscript_dir: Path) -> None:
     audit = _regenerated_audit(tmp_path)
-    prose = RESULTS_MD.read_text(encoding="utf-8")
+    prose = (manuscript_dir / "02_results.md").read_text(encoding="utf-8")
 
     expected_rows = {
         "Segment count": str(audit["segment_count"]),
@@ -70,9 +68,9 @@ def test_manuscript_measured_table_matches_regenerated_audit(tmp_path: Path) -> 
         assert f"| {label} | {value} |" in prose, f"missing measured row: {label} = {value}"
 
 
-def test_manuscript_prose_counts_match_regenerated_audit(tmp_path: Path) -> None:
+def test_manuscript_prose_counts_match_regenerated_audit(tmp_path: Path, manuscript_dir: Path) -> None:
     audit = _regenerated_audit(tmp_path)
-    prose = RESULTS_MD.read_text(encoding="utf-8")
+    prose = (manuscript_dir / "02_results.md").read_text(encoding="utf-8")
 
     assert f"{audit['segment_count']} segments" in prose or "fourteen segments" in prose
     assert f"{audit['decision_count']} redaction decisions" in prose or "Twenty-two redaction decisions" in prose
@@ -80,19 +78,23 @@ def test_manuscript_prose_counts_match_regenerated_audit(tmp_path: Path) -> None
     assert audit["review_gate"]["approval_count"] == 3
 
 
-def test_manuscript_figure_references_resolve_to_registry_and_disk() -> None:
+def test_manuscript_figure_references_resolve_to_registry_and_disk(manuscript_dir: Path) -> None:
     registry = json.loads((FIGURES_DIR / "figure_registry.json").read_text(encoding="utf-8"))
-    combined_prose = RESULTS_MD.read_text(encoding="utf-8") + METHODS_MD.read_text(encoding="utf-8")
+    combined_prose = "\n".join(
+        (manuscript_dir / chapter).read_text(encoding="utf-8") for chapter in ("02_results.md", "01_methods.md")
+    )
 
     assert set(registry) == {"fig:redaction_flow", "fig:disclosure_control_matrix"}
     for label in registry:
         assert label in combined_prose, f"manuscript never references {label}"
-        assert f"../output/figures/{registry[label]['filename']}" in combined_prose
+        relative = f"../../output/figures/{registry[label]['filename']}"
+        assert relative in combined_prose
+        assert (manuscript_dir / relative).resolve() == (FIGURES_DIR / registry[label]["filename"]).resolve()
         assert (FIGURES_DIR / registry[label]["filename"]).is_file()
 
 
-def test_stage_two_allowlist_matches_on_disk_scripts() -> None:
-    config = yaml.safe_load((MANUSCRIPT_DIR / "config.yaml").read_text(encoding="utf-8"))
+def test_stage_two_allowlist_matches_on_disk_scripts(manuscript_dir: Path) -> None:
+    config = yaml.safe_load((manuscript_dir / "config.yaml").read_text(encoding="utf-8"))
     allowlisted = config["analysis"]["scripts"]
 
     assert allowlisted == ["01_generate_release_artifacts.py", "02_build_figures.py"]
@@ -100,14 +102,43 @@ def test_stage_two_allowlist_matches_on_disk_scripts() -> None:
         assert (PROJECT_ROOT / "scripts" / script).is_file()
 
 
-def test_manuscript_audit_binding_detects_source_and_audit_drift(tmp_path: Path) -> None:
+def test_publication_byline_resolves_tracked_manuscript_config(manuscript_dir: Path) -> None:
+    from redacted_report.publication_meta import publication_author_and_date
+
+    config = yaml.safe_load((manuscript_dir / "config.yaml").read_text(encoding="utf-8"))
+    expected = (config["authors"][0]["name"], config["paper"]["date"])
+
+    assert publication_author_and_date() == expected
+
+
+def test_repository_markdown_local_links_resolve() -> None:
+    link_pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+    excluded = {".git", ".venv", ".pytest_cache", ".context", "node_modules"}
+    missing: list[str] = []
+    for markdown in sorted(PROJECT_ROOT.rglob("*.md")):
+        if excluded & set(markdown.parts):
+            continue
+        text = markdown.read_text(encoding="utf-8")
+        for match in link_pattern.finditer(text):
+            raw = match.group(1).strip()
+            target = raw[1 : raw.index(">")] if raw.startswith("<") and ">" in raw else raw.split()[0]
+            if not target or target.startswith(("#", "http://", "https://", "mailto:")) or "://" in target:
+                continue
+            local = target.split("#", 1)[0]
+            if local and not (markdown.parent / local).exists():
+                missing.append(f"{markdown.relative_to(PROJECT_ROOT)} -> {target}")
+    assert missing == []
+
+
+def test_manuscript_audit_binding_detects_source_and_audit_drift(tmp_path: Path, manuscript_dir: Path) -> None:
     audit = _regenerated_audit(tmp_path)
-    binding = build_manuscript_audit_binding(RESULTS_MD, audit)
-    validate_manuscript_audit_binding(binding, RESULTS_MD, audit)
+    results = manuscript_dir / "02_results.md"
+    binding = build_manuscript_audit_binding(results, audit)
+    validate_manuscript_audit_binding(binding, results, audit)
     changed = dict(audit)
     changed["segment_count"] = int(changed["segment_count"]) + 1
     try:
-        validate_manuscript_audit_binding(binding, RESULTS_MD, changed)
+        validate_manuscript_audit_binding(binding, results, changed)
     except ValueError as exc:
         assert "binding drift" in str(exc)
     else:
