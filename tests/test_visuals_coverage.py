@@ -339,6 +339,7 @@ def _build_valid_variant_dir(tmp_path: Path) -> Path:
                 "base_pdf_sha256": _digest(base_pdf),
                 "steganography_pdf_bytes": secure_pdf.stat().st_size,
                 "steganography_pdf_sha256": _digest(secure_pdf),
+                "hash_manifest_exists": True,
                 "hash_manifest_sha256": _digest(manifest),
             }
         )

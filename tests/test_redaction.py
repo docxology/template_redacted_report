@@ -415,6 +415,39 @@ def test_review_gate_blocks_missing_roles_rejections_and_bad_review_records() ->
     assert "missing_required_role" in codes
 
 
+def test_review_gate_rejects_one_reviewer_filling_all_required_roles() -> None:
+    policy = intelligence_release_policy()
+    reviews = [
+        ReviewRecord("same-person", role, "approve", "invented fixture approval")
+        for role in policy.required_review_roles
+    ]
+
+    gate = evaluate_review_gate(reviews, policy)
+    codes = {finding.code for finding in gate.findings}
+
+    assert gate.approved is False
+    assert "reviewer_role_conflict" in codes
+    assert "insufficient_approvals" in codes
+    assert gate.approval_count == 1
+
+
+def test_review_gate_ignores_approvals_from_roles_outside_the_policy() -> None:
+    policy = intelligence_release_policy()
+    reviews = [
+        ReviewRecord("originator-a", "originator", "approve", "invented fixture approval"),
+        ReviewRecord("class-reviewer", "classification_reviewer", "approve", "invented fixture approval"),
+        ReviewRecord("observer", "observer", "approve", "invented fixture approval"),
+    ]
+
+    gate = evaluate_review_gate(reviews, policy)
+    codes = {finding.code for finding in gate.findings}
+
+    assert gate.approved is False
+    assert gate.approval_count == 2
+    assert "insufficient_approvals" in codes
+    assert "missing_required_role" in codes
+
+
 def test_intelligence_taxonomy_accepts_sci_markings_with_release_authority() -> None:
     text = "HUMINT source Alpha reported compartmented details."
     segment = RedactionSegment("sci-1", "TOP SECRET//SCI", text, ("HUMINT",))

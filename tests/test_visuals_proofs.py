@@ -202,8 +202,8 @@ def test_variant_generation_is_byte_deterministic(
     assert digest == sample["base_pdf_sha256"]
 
 
-def test_config_declared_matrix_dimensions_match_implementation() -> None:
-    """manuscript/config.yaml declares the style/background lists; bind them.
+def test_config_declared_matrix_dimensions_match_implementation(manuscript_dir: Path) -> None:
+    """The manuscript config declares the style and background lists; bind them.
 
     The config advertises the combinatoric space (render.redaction_visual);
     a style added or dropped in only one place would silently desynchronize
@@ -211,9 +211,7 @@ def test_config_declared_matrix_dimensions_match_implementation() -> None:
     """
     import yaml
 
-    config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "manuscript" / "config.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((manuscript_dir / "config.yaml").read_text(encoding="utf-8"))
     declared = config["render"]["redaction_visual"]
     assert tuple(declared["redaction_styles"]) == tuple(p.name for p in visuals.REDACTION_VISUAL_STYLES)
     assert tuple(declared["pdf_backgrounds"]) == tuple(p.name for p in visuals.PDF_BACKGROUND_MODES)
@@ -221,13 +219,12 @@ def test_config_declared_matrix_dimensions_match_implementation() -> None:
 
 def test_title_page_author_comes_from_manuscript_config(
     base_variants_dir: tuple[Path, dict[str, object]],
+    manuscript_dir: Path,
 ) -> None:
     """Proof-PDF bylines must trace to config.yaml, never a hardcoded scaffold author."""
     import yaml
 
-    config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "manuscript" / "config.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((manuscript_dir / "config.yaml").read_text(encoding="utf-8"))
     config_author = config["authors"][0]["name"]
     assert visuals.publication_author_and_date()[0] == config_author
     output_dir, _result = base_variants_dir
@@ -565,6 +562,78 @@ def test_verifier_flags_tampered_missing_and_extra_files(stego_dir_copy: Path) -
     assert any("blackout_on_white_steganography.pdf: byte size differs" in error for error in errors)
     assert any("blackout_on_white_steganography.pdf: sha256 differs" in error for error in errors)
     assert any("empty PDF: whiteout_on_gray.pdf" in error for error in errors)
+
+
+def test_verifier_fails_closed_when_matrix_digest_fields_are_omitted(stego_dir_copy: Path) -> None:
+    """Missing matrix custody fields must be errors, never disabled checks."""
+    matrix_path = stego_dir_copy / "variant_matrix.json"
+    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    for variant in matrix["variants"]:
+        for field in (
+            "base_pdf_sha256",
+            "base_pdf_bytes",
+            "steganography_pdf_sha256",
+            "steganography_pdf_bytes",
+            "hash_manifest_sha256",
+            "hash_manifest_exists",
+        ):
+            variant.pop(field, None)
+    matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    summary = verify_dev_variant_outputs(stego_dir_copy)
+    errors = summary["errors"]
+
+    assert summary["valid"] is False
+    assert any("missing base_pdf_sha256 digest custody" in error for error in errors)
+    assert any("missing base_pdf_bytes custody" in error for error in errors)
+    assert any("missing steganography_pdf_sha256 digest custody" in error for error in errors)
+    assert any("missing steganography_pdf_bytes custody" in error for error in errors)
+    assert any("missing hash_manifest_sha256 digest custody" in error for error in errors)
+    assert any("missing hash_manifest_exists record" in error for error in errors)
+    assert any("blackout_on_white_steganography.pdf: matrix is missing a 64-character sha256 digest" in error for error in errors)
+
+
+def test_verifier_rejects_tampered_pdf_with_stripped_matrix_digests(stego_dir_copy: Path) -> None:
+    """Stripping matrix digests must not let a replaced proof PDF pass verification."""
+    tampered = stego_dir_copy / "blackout_on_white_steganography.pdf"
+    tampered.write_bytes(tampered.read_bytes() + b"tampered-tail")
+    matrix_path = stego_dir_copy / "variant_matrix.json"
+    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    for variant in matrix["variants"]:
+        variant.pop("steganography_pdf_sha256", None)
+        variant.pop("steganography_pdf_bytes", None)
+        variant.pop("hash_manifest_sha256", None)
+    matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    summary = verify_dev_variant_outputs(stego_dir_copy)
+
+    assert summary["valid"] is False
+    assert any("blackout_on_white_steganography.pdf" in error for error in summary["errors"])
+
+
+def test_verifier_rejects_malformed_matrix_custody_fields(stego_dir_copy: Path) -> None:
+    _rewrite_variant_record(
+        stego_dir_copy,
+        "blackout_on_white",
+        base_pdf_sha256="not-hex",
+        base_pdf_bytes=0,
+        steganography_pdf_sha256="a" * 63,
+        steganography_pdf_bytes=-1,
+        hash_manifest_sha256="",
+        hash_manifest_exists=False,
+    )
+
+    summary = verify_dev_variant_outputs(stego_dir_copy)
+    errors = summary["errors"]
+
+    assert summary["valid"] is False
+    assert any("missing base_pdf_sha256 digest custody" in error for error in errors)
+    assert any("missing base_pdf_bytes custody" in error for error in errors)
+    assert any("missing steganography_pdf_sha256 digest custody" in error for error in errors)
+    assert any("missing steganography_pdf_bytes custody" in error for error in errors)
+    assert any("missing hash_manifest_sha256 digest custody" in error for error in errors)
+    assert any("missing hash_manifest_exists record" in error for error in errors)
+    assert any("blackout_on_white.pdf: matrix is missing a 64-character sha256 digest" in error for error in errors)
 
 
 def test_verifier_flags_unreadable_and_zero_page_pdfs(stego_dir_copy: Path) -> None:

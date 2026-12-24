@@ -494,11 +494,28 @@ def evaluate_review_gate(
     reviews: list[ReviewRecord],
     policy: RedactionPolicy | None = None,
 ) -> ReleaseGateReport:
-    """Evaluate reviewer approvals against a release policy."""
+    """Evaluate reviewer approvals against a release policy.
+
+    Separation of duties is enforced: only approvals from required roles
+    contribute, and one reviewer cannot satisfy multiple required roles.
+    """
     policy = policy or DEFAULT_POLICY
     findings: list[RedactionFinding] = []
-    approvals = [review for review in reviews if review.decision == "approve"]
+    required_roles = set(policy.required_review_roles)
+    approvals = [review for review in reviews if review.decision == "approve" and review.role in required_roles]
     approval_roles = {review.role for review in approvals}
+    roles_by_reviewer: dict[str, set[str]] = {}
+    for review in approvals:
+        roles_by_reviewer.setdefault(review.reviewer, set()).add(review.role)
+    for reviewer, roles in sorted(roles_by_reviewer.items()):
+        if len(roles) > 1:
+            findings.append(
+                RedactionFinding(
+                    "error",
+                    "reviewer_role_conflict",
+                    f"reviewer {reviewer} approved multiple required roles: {', '.join(sorted(roles))}",
+                )
+            )
     for review in reviews:
         if review.decision not in _REVIEW_DECISIONS:
             findings.append(RedactionFinding("error", "bad_review_decision", f"unsupported review: {review.decision}"))
@@ -510,12 +527,13 @@ def evaluate_review_gate(
             findings.append(
                 RedactionFinding("warning", "changes_requested", f"{review.role} requested release changes")
             )
-    if len(approvals) < policy.minimum_approvals:
+    approval_count = len(roles_by_reviewer)
+    if approval_count < policy.minimum_approvals:
         findings.append(
             RedactionFinding(
                 "error",
                 "insufficient_approvals",
-                f"{len(approvals)} approvals is below required {policy.minimum_approvals}",
+                f"{approval_count} distinct approvals is below required {policy.minimum_approvals}",
             )
         )
     for role in policy.required_review_roles:
@@ -524,8 +542,8 @@ def evaluate_review_gate(
     errors = [finding for finding in findings if finding.severity == "error"]
     return ReleaseGateReport(
         approved=not errors,
-        approval_count=len(approvals),
-        required_roles_present=tuple(sorted(approval_roles & set(policy.required_review_roles))),
+        approval_count=approval_count,
+        required_roles_present=tuple(sorted(approval_roles & required_roles)),
         findings=tuple(findings),
     )
 

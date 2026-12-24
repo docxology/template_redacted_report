@@ -30,9 +30,9 @@ keeps a capability blocked rather than silently promoting it.
 
 The rows below describe remaining acceptance and repairs, not a claim that
 existing implementations are missing. Inspect current source and the dated
-[program record](../../../docs/maintenance/platform-4-upgrade.md) first.
+[program record](https://github.com/docxology/template/blob/main/docs/maintenance/platform-4-upgrade.md) first.
 Set `P4_PROJECT_ROOT` to this project's absolute canonical checkout and prepare
-its locked environment using the [runtime matrix guide](../../../docs/development/public-runtime-matrix.md).
+its locked environment using the [runtime matrix guide](https://github.com/docxology/template/blob/main/docs/development/public-runtime-matrix.md).
 Run one project per pytest process under the producer's declared finite outer
 deadline and source-owned per-case limits. The whole-selection domain command
 is an explicit acceptance opt-in: prepare its declared unpaid tool/model
@@ -85,7 +85,7 @@ byline provenance for malformed configuration.
 
 - [ ] `WFZ-RR-001` · ready · Minor · Make neutral-byline fallback explicit.
   - Outcome: an intentionally absent configuration may take a documented neutral-byline path, but present unreadable/malformed YAML or missing/invalid author fields must fail clearly rather than silently stamp `("Template Author", "")` into proof PDFs.
-  - Evidence: `src/redacted_report/publication_meta.py::publication_author_and_date` catches every exception at lines 27–28; the module's own purpose is to source proof-page and steganography authorship from `manuscript/config.yaml`. The immutable review preserves the original complete evidence and probe.
+  - Evidence: `src/redacted_report/publication_meta.py::publication_author_and_date` catches every exception at lines 27–28; the module's own purpose is to source proof-page and steganography authorship from `docs/manuscript/config.yaml`. The immutable review preserves the original complete evidence and probe.
   - Acceptance from the prepared standalone project root:
     ```bash
     python -I - <<'PY'

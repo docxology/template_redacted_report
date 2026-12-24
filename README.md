@@ -4,7 +4,7 @@
 
 ![Disclosure-control and redaction workflow from source review and authority decisions through hash ledgers, residual-risk gates, and sanitized public release](output/figures/redaction_flow.png)
 
-Run via the template monorepo from the repository root with `uv run python scripts/pipeline/stage_01_test.py --project templates/template_redacted_report --project-only`, then generate the canonical audit artifacts with `uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_redacted_report`. Copy `manuscript/config.yaml.example` to `manuscript/config.yaml` in forks and preserve template integrity.
+Run via the template monorepo from the repository root with `uv run python scripts/pipeline/stage_01_test.py --project templates/template_redacted_report --project-only`, then generate the canonical audit artifacts with `uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_redacted_report`. Copy `docs/manuscript/config.yaml.example` to `docs/manuscript/config.yaml` in forks and preserve template integrity.
 
 ### Standalone project commands
 
@@ -76,16 +76,16 @@ Publishing surface — 20 platforms, 0 published for the intended release:
 
 _Keywords: redaction, disclosure control, release audit, source protection._
 
-_Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 🔵 reserved (identifier reserved but not yet registered by final publication) · 📚 historical reference (last published release; not intended-version publication evidence) · ⚪ available (adapter implemented and locally verifiable) · 🟡 planned. This block is generated. To update it, edit `manuscript/config.yaml`. From the `docxology/template` checkout, run `uv run python -m infrastructure.publishing.status_report --project "/path/to/project" --write`. Replace `/path/to/project` with the absolute path to the standalone checkout or a directory relative to Template, such as `projects/templates/<name>` for a bundled project._
+_Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 🔵 reserved (identifier reserved but not yet registered by final publication) · 📚 historical reference (last published release; not intended-version publication evidence) · ⚪ available (adapter implemented and locally verifiable) · 🟡 planned. This block is generated. To update it, edit `docs/manuscript/config.yaml`. From the `docxology/template` checkout, run `uv run python -m infrastructure.publishing.status_report --project "/path/to/project" --write`. Replace `/path/to/project` with the absolute path to the standalone checkout or a directory relative to Template, such as `projects/templates/<name>` for a bundled project._
 <!-- PUBLISHING-STATUS:END -->
 
 The canonical renderer is https://github.com/docxology/template with `--project templates/template_redacted_report`. Rendered reports are disposable; source-owned redaction ledgers and release-audit reports are the durable evidence.
 
 ## Configuration
 
-Primary configuration lives in `manuscript/config.yaml`; forkable defaults live in `manuscript/config.yaml.example`. Public example segments, redaction decisions, release-policy name, and invented review records live in `data/example_segments.json`; they contain invented fixture text only.
+Primary configuration lives in `docs/manuscript/config.yaml`; forkable defaults live in `docs/manuscript/config.yaml.example`. Public example segments, redaction decisions, release-policy name, and invented review records live in `data/example_segments.json`; they contain invented fixture text only.
 
-`manuscript/config.yaml` declares two normal Stage 02 analysis scripts, run in
+`docs/manuscript/config.yaml` declares two normal Stage 02 analysis scripts, run in
 order: `scripts/01_generate_release_artifacts.py`, then
 `scripts/02_build_figures.py`. The first loads the fixture through the
 typed `src/redacted_report/artifacts.py` contract, applies
@@ -138,7 +138,8 @@ The clean-fork helper `scripts/audit/copy_exemplar.py` belongs to a [docxology/t
 
 ## Optional hardening
 
-Default CI builds this template's wheel and runs focused behavioral tests. Further
-hardening can add adversarial residual-disclosure checks and independent human release review. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
-and the evidence each lane establishes.
+This standalone repository does not ship a CI workflow; run the
+[standalone verification commands](#standalone-project-commands) and
+[test suite](docs/tests.md) locally before publishing. Further hardening can add
+adversarial residual-disclosure checks and independent human release review.
+The complete suites and native/provider acceptance remain opt-in.
