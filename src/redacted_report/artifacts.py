@@ -135,7 +135,7 @@ def _parse_review(value: object, index: int) -> ReviewRecord:
     if decision not in _REVIEW_DECISIONS:
         raise ReleaseInputError(f"{label}.decision is not supported")
     return ReviewRecord(
-        reviewer=_string(_required(row, "reviewer", label), f"{label}.reviewer"),
+        reviewer=_string(_required(row, "reviewer", label), f"{label}.reviewer", public_identifier=True),
         role=_string(_required(row, "role", label), f"{label}.role", public_identifier=True),
         decision=decision,
         rationale=_string(_required(row, "rationale", label), f"{label}.rationale"),

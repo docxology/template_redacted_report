@@ -14,7 +14,7 @@ below, `bash scripts/shell/setup-system-deps.sh --check` checks the system
 tools without installing them.
 
 Prepare the [standalone project environment](../README.md#standalone-project-commands)
-with the genuine `research-project-template==5.2.0` wheel required by
+with the genuine `research-project-template==5.3.0` wheel required by
 [`pyproject.toml`](../pyproject.toml). Use a wheel built from a reviewed
 Template source revision with that package version. Set
 `TEMPLATE_SDK_WHEEL` to its absolute path. The editable

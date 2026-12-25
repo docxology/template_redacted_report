@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 from redacted_report import kmyth_support
 
 import hashlib
@@ -296,6 +297,48 @@ def test_valid_release_packet_is_releasable_with_warnings_for_residue() -> None:
     assert all(finding.severity == "warning" for finding in audit.findings)
 
 
+def test_audit_coverage_uses_requested_public_ceiling() -> None:
+    policy = intelligence_release_policy()
+    segments = [RedactionSegment("s1", "SECRET", "Public secret text")]
+
+    audit = audit_release_packet(
+        segments,
+        [],
+        release_authority="release-board",
+        public_ceiling="SECRET",
+        policy=policy,
+    )
+
+    assert audit.releasable is True
+    assert audit.redaction_coverage == 1.0
+
+
+def test_audit_coverage_uses_custom_taxonomy_with_requested_ceiling() -> None:
+    policy = intelligence_release_policy()
+    taxonomy = intelligence_agency_taxonomy()
+    segments = [RedactionSegment("s1", "TOP_SECRET//SCI", "Compartmented detail")]
+
+    uncovered = audit_release_packet(
+        segments,
+        [],
+        release_authority="classification-review-board",
+        public_ceiling="SECRET",
+        taxonomy=taxonomy,
+        policy=policy,
+    )
+    covered = audit_release_packet(
+        segments,
+        [RedactionDecision("s1", 0, 7, "operational_detail")],
+        release_authority="classification-review-board",
+        public_ceiling="SECRET",
+        taxonomy=taxonomy,
+        policy=policy,
+    )
+
+    assert uncovered.redaction_coverage == 0.0
+    assert covered.redaction_coverage == 1.0
+
+
 def test_release_packet_exports_redacted_text_and_paragraph_audit() -> None:
     authority, segments, decisions = load_packet()
 
@@ -395,6 +438,40 @@ def test_comprehensive_release_packet_recommends_clean_release_when_policy_is_sa
     assert packet["final_release_recommended"] is True
 
 
+def test_comprehensive_release_packet_blocks_on_review_changes_requested_when_warnings_block() -> None:
+    segment = RedactionSegment("s1", "UNCLASSIFIED", "Public summary contains no controlled markers.")
+    policy = intelligence_release_policy()
+    reviews = [
+        ReviewRecord("originator-a", "originator", "approve", "no source equities"),
+        ReviewRecord("originator-b", "originator", "changes_requested", "needs edits"),
+        ReviewRecord("class-reviewer", "classification_reviewer", "approve", "classification checked"),
+        ReviewRecord("release-board", "release_authority", "approve", "release authorized"),
+    ]
+
+    packet = build_comprehensive_release_packet(
+        [
+            segment,
+        ],
+        [],
+        reviews,
+        release_authority="release-board",
+        policy=policy,
+    )
+    nonblocking_policy = dataclasses.replace(policy, block_warnings=False)
+    nonblocking = build_comprehensive_release_packet(
+        [segment],
+        [],
+        reviews,
+        release_authority="release-board",
+        policy=nonblocking_policy,
+    )
+
+    assert packet["review_gate"]["approved"] is True
+    assert any(item["code"] == "changes_requested" for item in packet["review_gate"]["findings"])
+    assert packet["final_release_recommended"] is False
+    assert nonblocking["final_release_recommended"] is True
+
+
 def test_review_gate_blocks_missing_roles_rejections_and_bad_review_records() -> None:
     policy = intelligence_release_policy()
     reviews = [
@@ -413,6 +490,21 @@ def test_review_gate_blocks_missing_roles_rejections_and_bad_review_records() ->
     assert "bad_review_decision" in codes
     assert "insufficient_approvals" in codes
     assert "missing_required_role" in codes
+
+
+def test_review_gate_findings_never_include_reviewer_identity() -> None:
+    policy = intelligence_release_policy()
+    canary = "Reviewer-Canary-6b0e"
+    reviews = [
+        ReviewRecord(canary, role, "approve", "invented fixture approval") for role in policy.required_review_roles
+    ] + [ReviewRecord(canary, "originator", "changes_requested", "")]
+
+    gate = evaluate_review_gate(reviews, policy)
+    messages = " ".join(finding.message for finding in gate.findings)
+
+    assert canary not in messages
+    assert any(finding.code == "reviewer_role_conflict" for finding in gate.findings)
+    assert any(finding.code == "review_without_rationale" for finding in gate.findings)
 
 
 def test_review_gate_rejects_one_reviewer_filling_all_required_roles() -> None:

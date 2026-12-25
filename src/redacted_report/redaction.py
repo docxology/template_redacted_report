@@ -313,7 +313,7 @@ def audit_release_packet(
         _check_classification_ceiling(segment, rank, ceiling_rank, segment_decisions, findings)
         _check_decisions(segment, segment_decisions, findings)
         _check_sensitive_residue(segment, segment_decisions, findings, policy)
-    coverage = _redaction_coverage(segments, decision_map, policy)
+    coverage = _redaction_coverage(segments, decision_map, policy, taxonomy=taxonomy, ceiling_rank=ceiling_rank)
     mosaic = _mosaic_risk(segments, decision_map, policy)
     if mosaic > mosaic_threshold:
         findings.append(RedactionFinding("warning", "mosaic_risk", "combined residual selectors exceed threshold"))
@@ -513,14 +513,14 @@ def evaluate_review_gate(
                 RedactionFinding(
                     "error",
                     "reviewer_role_conflict",
-                    f"reviewer {reviewer} approved multiple required roles: {', '.join(sorted(roles))}",
+                    f"one reviewer approved multiple required roles: {', '.join(sorted(roles))}",
                 )
             )
     for review in reviews:
         if review.decision not in _REVIEW_DECISIONS:
             findings.append(RedactionFinding("error", "bad_review_decision", f"unsupported review: {review.decision}"))
         if not review.rationale.strip():
-            findings.append(RedactionFinding("error", "review_without_rationale", f"{review.reviewer} lacks rationale"))
+            findings.append(RedactionFinding("error", "review_without_rationale", f"{review.role} review lacks rationale"))
         if review.decision == "reject":
             findings.append(RedactionFinding("error", "release_rejected", f"{review.role} rejected release"))
         if review.decision == "changes_requested":
@@ -578,7 +578,9 @@ def build_comprehensive_release_packet(
         if isinstance(raw_findings, tuple)
         else ()
     )
-    warning_block = policy.block_warnings and any(finding.severity == "warning" for finding in audit_findings)
+    warning_block = policy.block_warnings and any(
+        finding.severity == "warning" for finding in (*audit_findings, *review_gate.findings)
+    )
     return {
         **release_packet,
         "policy": policy.name,
@@ -711,12 +713,14 @@ def _redaction_coverage(
     segments: list[RedactionSegment],
     decision_map: dict[str, list[RedactionDecision]],
     policy: RedactionPolicy,
+    *,
+    taxonomy: ClassificationTaxonomy,
+    ceiling_rank: int,
 ) -> float:
-    ceiling_rank = policy.taxonomy.order.get(policy.public_ceiling, 0)
     sensitive_segments = [
         segment
         for segment in segments
-        if policy.taxonomy.order.get(_normalize_classification(segment.classification), 99) > ceiling_rank
+        if taxonomy.order.get(_normalize_classification(segment.classification), 99) > ceiling_rank
         or segment.source_controls
     ]
     if not sensitive_segments:

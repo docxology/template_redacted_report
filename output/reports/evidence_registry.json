@@ -275,13 +275,13 @@
       "value": "1"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_POWER_ON",
       "source_field": "mssim-power-on-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "1"
@@ -539,13 +539,13 @@
       "value": "100"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_POWER_ON (numeric variant)",
       "source_field": "mssim-power-on-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "100"
@@ -803,13 +803,13 @@
       "value": "100%"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_POWER_ON (numeric variant)",
       "source_field": "mssim-power-on-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "100%"
@@ -839,13 +839,13 @@
       "value": "11"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_NV_ON",
       "source_field": "mssim-nv-on-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "11"
@@ -875,13 +875,13 @@
       "value": "0.11"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_NV_ON (numeric variant)",
       "source_field": "mssim-nv-on-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "0.11"
@@ -899,13 +899,13 @@
       "value": "20"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py TPM_SESSION_END",
       "source_field": "mssim-session-end-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "20"
@@ -935,13 +935,13 @@
       "value": "0.2"
     },
     {
-      "active": true,
+      "active": false,
       "checked_at": "2026-07-12T16:23:58+00:00",
       "kind": "number",
       "source": "infrastructure/steganography/swtpm_mssim_proxy.py TPM_SESSION_END (numeric variant)",
       "source_field": "mssim-session-end-command",
-      "source_path": "infrastructure/steganography/swtpm_mssim_proxy.py",
-      "source_tier": "project_source",
+      "source_path": "data/claim_ledger.yaml",
+      "source_tier": "external_reference",
       "stale": false,
       "tolerance": 0.0,
       "value": "0.2"
@@ -2417,7 +2417,7 @@
     "bibliography": 5,
     "configuration": 14,
     "data_source": 87,
-    "generated_metric": 693,
-    "project_source": 7
+    "external_reference": 7,
+    "generated_metric": 693
   }
 }
