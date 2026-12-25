@@ -4,19 +4,27 @@ Use monorepo pipeline scripts from the repository root for normal test/render st
 
 ## Canonical Stage 02 analysis
 
-`docs/manuscript/config.yaml` allowlists one normal analysis entrypoint:
+`docs/manuscript/config.yaml` allowlists two normal analysis scripts, run in
+order:
 
 ```bash
 uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_redacted_report
 ```
 
-This runs `01_generate_release_artifacts.py`, a thin wrapper around
-`redacted_report.write_release_artifacts()`. It reads
-`data/example_segments.json` and writes only
-`output/reports/redaction_audit.json` and
-`output/data/release_ledger.json`. Both files are canonical JSON and exclude
-source text. Run the script directly with `--input` and `--output-root` only for
-fixture testing or a standalone fork.
+Stage 02 runs, in order:
+
+1. `01_generate_release_artifacts.py`, a thin wrapper around
+   `redacted_report.write_release_artifacts()`. It reads
+   `data/example_segments.json` and writes only
+   `output/reports/redaction_audit.json` and
+   `output/data/release_ledger.json`. Both files are canonical JSON and exclude
+   source text. Run the script directly with `--input` and `--output-root` only for
+   fixture testing or a standalone fork.
+2. `02_build_figures.py`, which renders the deterministic exemplar figures and
+   `output/figures/figure_registry.json` through `src/redacted_report/figures.py`.
+
+Both scripts are part of the normal Stage 02 order; the development visual
+matrix below remains an explicit opt-in command.
 
 ## Development visual matrix
 

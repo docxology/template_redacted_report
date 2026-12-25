@@ -525,8 +525,8 @@
     {
       "contract_match": true,
       "path": "output/reports/test_results.json",
-      "sha256": "43c22a7f4b07126197e52967855b91757012f9c104917020f5a09ae6babc99aa",
-      "size_bytes": 613,
+      "sha256": "8c671b226dfe891a531f4d155157d93aad5fcc5f3c678811979c7a61046caffd",
+      "size_bytes": 587,
       "stage_name": "standalone-output-scan",
       "stage_num": 0,
       "timestamp": ""
@@ -534,7 +534,7 @@
     {
       "contract_match": true,
       "path": "output/reports/test_results.md",
-      "sha256": "06baa867afd78d930c9a26bd58779f4fe39f8ce268f822463f1876cc2e72221f",
+      "sha256": "a006a3107a5ff6036af13742053e099dcca7a62eff99121496c550a37342d6c8",
       "size_bytes": 293,
       "stage_name": "standalone-output-scan",
       "stage_num": 0,

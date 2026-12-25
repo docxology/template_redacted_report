@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 
 from redacted_report import (
@@ -78,6 +80,34 @@ def test_manuscript_prose_counts_match_regenerated_audit(tmp_path: Path, manuscr
     assert audit["review_gate"]["approval_count"] == 3
 
 
+_IMAGE_LINK = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+
+
+def _figure_link_problems(
+    prose: str,
+    manuscript_dir: Path,
+    registry: dict[str, dict[str, str]],
+    figures_dir: Path = FIGURES_DIR,
+) -> list[str]:
+    problems: list[str] = []
+    targets = {match.group(1).strip() for match in _IMAGE_LINK.finditer(prose)}
+    for target in targets:
+        resolved = (manuscript_dir / target).resolve()
+        if not resolved.is_relative_to(figures_dir.resolve()):
+            problems.append(f"image link escapes output/figures: {target}")
+    for label, meta in registry.items():
+        if label not in prose:
+            problems.append(f"missing figure reference: {label}")
+            continue
+        expected = Path(os.path.relpath(figures_dir / meta["filename"], manuscript_dir)).as_posix()
+        if expected not in targets:
+            problems.append(f"missing or stale figure link for {label}: expected {expected}")
+            continue
+        if not (figures_dir / meta["filename"]).is_file():
+            problems.append(f"missing figure file: {meta['filename']}")
+    return problems
+
+
 def test_manuscript_figure_references_resolve_to_registry_and_disk(manuscript_dir: Path) -> None:
     registry = json.loads((FIGURES_DIR / "figure_registry.json").read_text(encoding="utf-8"))
     combined_prose = "\n".join(
@@ -85,12 +115,48 @@ def test_manuscript_figure_references_resolve_to_registry_and_disk(manuscript_di
     )
 
     assert set(registry) == {"fig:redaction_flow", "fig:disclosure_control_matrix"}
-    for label in registry:
-        assert label in combined_prose, f"manuscript never references {label}"
-        relative = f"../../output/figures/{registry[label]['filename']}"
-        assert relative in combined_prose
-        assert (manuscript_dir / relative).resolve() == (FIGURES_DIR / registry[label]["filename"]).resolve()
-        assert (FIGURES_DIR / registry[label]["filename"]).is_file()
+    assert _figure_link_problems(combined_prose, manuscript_dir, registry) == []
+
+
+@pytest.mark.parametrize("layout", ["docs/manuscript", "manuscript"])
+def test_figure_link_validation_supports_both_repository_layouts(tmp_path: Path, layout: str) -> None:
+    manuscript_dir = tmp_path / layout
+    manuscript_dir.mkdir(parents=True)
+    figures_dir = tmp_path / "output" / "figures"
+    figures_dir.mkdir(parents=True)
+    (figures_dir / "example.png").write_bytes(b"png")
+    registry = {"fig:example": {"filename": "example.png"}}
+    relative = Path(os.path.relpath(figures_dir / "example.png", manuscript_dir)).as_posix()
+    prose = f"![Example]({relative}){{#fig:example}}\n"
+
+    assert _figure_link_problems(prose, manuscript_dir, registry, figures_dir) == []
+
+
+def test_figure_link_validation_rejects_missing_stale_and_outside_links(tmp_path: Path) -> None:
+    manuscript_dir = tmp_path / "docs" / "manuscript"
+    manuscript_dir.mkdir(parents=True)
+    figures_dir = tmp_path / "output" / "figures"
+    figures_dir.mkdir(parents=True)
+    (figures_dir / "example.png").write_bytes(b"png")
+    registry = {"fig:example": {"filename": "example.png"}}
+
+    missing = _figure_link_problems("no figure link here", manuscript_dir, registry, figures_dir)
+    stale = _figure_link_problems(
+        f"![Example]({Path(os.path.relpath(figures_dir / 'stale.png', manuscript_dir)).as_posix()}){{#fig:example}}",
+        manuscript_dir,
+        registry,
+        figures_dir,
+    )
+    outside = _figure_link_problems(
+        f"![Example]({Path(os.path.relpath(tmp_path / 'elsewhere.png', manuscript_dir)).as_posix()}){{#fig:example}}",
+        manuscript_dir,
+        registry,
+        figures_dir,
+    )
+
+    assert any("missing figure reference" in problem for problem in missing)
+    assert any("missing or stale figure link" in problem for problem in stale)
+    assert any("escapes output/figures" in problem for problem in outside)
 
 
 def test_stage_two_allowlist_matches_on_disk_scripts(manuscript_dir: Path) -> None:

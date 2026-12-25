@@ -144,6 +144,36 @@ def test_unique_sensitive_span_is_hashed_never_serialized(tmp_path: Path) -> Non
     assert ledger["redaction_ledger"][0]["source_span_sha256"] == hashlib.sha256(secret.encode("utf-8")).hexdigest()
 
 
+def test_reviewer_identity_is_never_serialized_into_public_artifacts(tmp_path: Path) -> None:
+    canary = "Reviewer-Canary-9a71"
+    payload = _minimal_payload()
+    payload["reviews"] = [
+        {"reviewer": canary, "role": role, "decision": "approve", "rationale": "invented fixture approval"}
+        for role in ("originator", "classification_reviewer", "release_authority")
+    ]
+    input_path = _write_payload(tmp_path / "reviewer-canary.json", payload)
+
+    artifacts = build_public_release_artifacts(load_release_fixture(input_path))
+    serialized = json.dumps(artifacts.redaction_audit) + json.dumps(artifacts.release_ledger)
+    findings = artifacts.redaction_audit["review_gate"]["findings"]
+    conflict = next(item for item in findings if item["code"] == "reviewer_role_conflict")
+
+    assert canary not in serialized
+    assert "originator" in conflict["message"]
+    assert "classification_reviewer" in conflict["message"]
+    assert "release_authority" in conflict["message"]
+    assert "one reviewer approved multiple required roles" in conflict["message"]
+
+
+def test_loader_rejects_non_public_safe_reviewer_identifier(tmp_path: Path) -> None:
+    payload = _minimal_payload()
+    payload["reviews"][0]["reviewer"] = "Dana Private-Reviewer"
+
+    input_path = _write_payload(tmp_path / "unsafe-reviewer.json", payload)
+    with pytest.raises(ReleaseInputError, match=r"reviews\[0\]\.reviewer must be a public-safe identifier"):
+        load_release_fixture(input_path)
+
+
 def test_loader_rejects_missing_and_malformed_inputs(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="release fixture not found"):
         load_release_fixture(tmp_path / "missing.json")

@@ -1,22 +1,35 @@
+# The mssim-to-swtpm proxy lives in the template monorepo, not in this
+# standalone repository. These claims remain as pinned external references with
+# unavailable local status so the evidence registry never presents them as
+# verified local facts.
 claims:
   - claim_id: mssim-power-on-command
     kind: number
     value: 1
     source: infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_POWER_ON
-    source_tier: project_source
-    freshness: active
-    artifact_path: infrastructure/steganography/swtpm_mssim_proxy.py
+    source_tier: external_reference
+    freshness: inactive
+    availability: unavailable_local
+    external_source: true
+    source_revision: 87704feae0a4490ef7dad9c931d268e8c30273c2
+    source_url: https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/steganography/swtpm_mssim_proxy.py
   - claim_id: mssim-nv-on-command
     kind: number
     value: 11
     source: infrastructure/steganography/swtpm_mssim_proxy.py MS_SIM_NV_ON
-    source_tier: project_source
-    freshness: active
-    artifact_path: infrastructure/steganography/swtpm_mssim_proxy.py
+    source_tier: external_reference
+    freshness: inactive
+    availability: unavailable_local
+    external_source: true
+    source_revision: 87704feae0a4490ef7dad9c931d268e8c30273c2
+    source_url: https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/steganography/swtpm_mssim_proxy.py
   - claim_id: mssim-session-end-command
     kind: number
     value: 20
     source: infrastructure/steganography/swtpm_mssim_proxy.py TPM_SESSION_END
-    source_tier: project_source
-    freshness: active
-    artifact_path: infrastructure/steganography/swtpm_mssim_proxy.py
+    source_tier: external_reference
+    freshness: inactive
+    availability: unavailable_local
+    external_source: true
+    source_revision: 87704feae0a4490ef7dad9c931d268e8c30273c2
+    source_url: https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/steganography/swtpm_mssim_proxy.py
