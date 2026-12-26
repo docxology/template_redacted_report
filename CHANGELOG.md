@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2026-08-02)
+## [Unreleased] (2026-08-02)
 
 Publication-pass enhancements: additional organization-specific release
 policies, deterministic exemplar figures, manuscript-to-audit binding tests,
@@ -33,6 +33,13 @@ and documentation completion.
   `02_build_figures.py` in the normal Stage 02 order after the canonical
   artifact writer.
 - `manuscript/config.yaml.example` paper date synced to the live config.
+
+## [0.2.0] - 2026-12-26
+
+### Changed
+
+- Align `pyproject.toml`, `CITATION.cff`, and `docs/manuscript/config.yaml` on version 0.2.0.
+- Add the docxology public-repository standard surfaces: CONTRIBUTING, documentation index, repository standard, verification notes, guides, release notes, compliant tests, and CI.
 
 ## 0.1.0 — 2026-07-10
 

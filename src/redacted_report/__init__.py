@@ -1,5 +1,6 @@
 """Redacted release-report validation helpers."""
 
+__version__ = "0.2.0"
 from redacted_report.artifacts import (
     AUDIT_SCHEMA,
     LEDGER_SCHEMA,

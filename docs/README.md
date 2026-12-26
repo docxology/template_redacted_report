@@ -68,3 +68,11 @@ uv run python scripts/audit/check_template_drift.py --project templates/template
 - The Kmyth TPM path (swtpm proxy, FlushContext patch) is optional and
   hardware-dependent; tracked dev evidence ships without `.ski` sidecars by
   `.gitignore` design.
+
+## Repository standard
+
+- [Documentation index](documentation-index.md) — index of standard and existing documents
+- [Repository standard](repository-standard.md) — the docxology public-repository standard
+- [Verification](verification.md) — reproducible commands and evidence
+- Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md)
+
