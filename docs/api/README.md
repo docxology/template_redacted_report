@@ -28,3 +28,11 @@ map](../implementation.md) identifies the renderer, profile, metadata, and
 toolchain modules. The [manuscript guide](../rendering.md) covers the pinned
 Template integration. Publication and human release approval remain
 separate from these local APIs and checks.
+
+## Generated API index
+
+`docs/api/index.md` is generated from the package source under `src/` by
+`scripts/build_api_docs.py --write` (Python AST, no imports). Verify freshness
+with `python scripts/build_api_docs.py --check`; never hand-edit the generated
+index.
+

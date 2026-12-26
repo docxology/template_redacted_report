@@ -57,3 +57,10 @@ render:
       - xmp_metadata
       - embedded_stego_manifest_attachment
       - kmyth_tpm_sidecar_sealing_requested
+
+# Canonical ordered section list for the docxology public-repository standard
+# and scripts/render_manuscript.py.
+files:
+  - "00_abstract.md"
+  - "01_methods.md"
+  - "02_results.md"

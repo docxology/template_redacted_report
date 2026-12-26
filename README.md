@@ -143,3 +143,7 @@ This standalone repository does not ship a CI workflow; run the
 [test suite](docs/tests.md) locally before publishing. Further hardening can add
 adversarial residual-disclosure checks and independent human release review.
 The complete suites and native/provider acceptance remain opt-in.
+
+## License and citation
+
+The exemplar is released under CC-BY-4.0 (see [LICENSE](LICENSE)); cite it using [CITATION.cff](CITATION.cff). Documentation starts at [docs/README.md](docs/README.md), with verification in [docs/verification.md](docs/verification.md) and API notes in [docs/api/README.md](docs/api/README.md).
