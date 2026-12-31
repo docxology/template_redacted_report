@@ -32,12 +32,18 @@ style. Proof generation is an explicit opt-in separate from Stage 02.
 
 `generate_dev_variants.py` creates the development proof matrix for every
 redaction style and PDF background combination and writes
-`output/dev/redaction_variants/variant_matrix.json`. To generate plain
-development PDFs, run:
+`output/dev/redaction_variants/variant_matrix.json`. To generate and verify the 16 plain
+development PDFs in a separate directory, run both commands with the same selection.
 
 ```bash
-python scripts/generate_dev_variants.py --no-steganography
+python scripts/generate_dev_variants.py --no-steganography --output-dir output/dev/plain
+python scripts/verify_dev_variants.py --no-steganography --input-dir output/dev/plain
 ```
+
+The verifier checks each base PDF against the matrix and rejects missing or
+unexpected files. Without the flag it requires the provenance-enabled matrix,
+even if the input declares plain proofs. Base-only verification cannot be
+combined with `--require-kmyth-sidecars`.
 
 Kmyth TPM sidecar sealing is optional and disabled by default. Use `--with-kmyth` to request sealing with tools on `PATH`, `--kmyth-binary-dir <path-to-kmyth-bin>` to pin a specific build, or `--require-kmyth` when missing tools or failed sealing should block generation.
 
@@ -50,4 +56,4 @@ python scripts/generate_dev_variants.py
 python scripts/verify_dev_variants.py --render-smoke
 ```
 
-The verifier enforces the stable `redaction_on_background.pdf`, `redaction_on_background_steganography.pdf`, and `redaction_on_background.hashes.json` filenames for all 16 visual combinations, checks matrix hashes, opens every PDF, and optionally rasterizes page 1 of every PDF with Poppler. For Kmyth-enabled runs, add `--require-kmyth-sidecars` to require both `.ski` sidecars for every variant.
+In the default mode the verifier enforces the stable `redaction_on_background.pdf`, `redaction_on_background_steganography.pdf`, and `redaction_on_background.hashes.json` filenames for all 16 visual combinations, checks matrix hashes, opens every PDF, and optionally rasterizes page 1 of every PDF with Poppler. For Kmyth-enabled runs, add `--require-kmyth-sidecars` to require both `.ski` sidecars for every variant.

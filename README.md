@@ -25,10 +25,19 @@ uv pip install --python .venv/bin/python "$TEMPLATE_SDK_WHEEL" ".[dev]"
 .venv/bin/python -I -m infrastructure.validation.cli prerender manuscript --repo-root .
 ```
 
-Development proofs remain opt-in: from this root,
-`.venv/bin/python scripts/generate_dev_variants.py --no-steganography` selects
-plain PDFs. Omit that flag only with the real declared SDK provenance capability
-prepared; a missing capability must not silently downgrade a requested proof.
+Development proofs are optional. From this root, generate and verify plain
+PDFs in a [separate directory](docs/commands.md#development-visual-matrix)
+to preserve the tracked provenance proofs in `output/dev/redaction_variants/`.
+
+```bash
+.venv/bin/python scripts/generate_dev_variants.py --no-steganography --output-dir output/dev/plain
+.venv/bin/python scripts/verify_dev_variants.py --no-steganography --input-dir output/dev/plain
+```
+
+Use a fresh directory for each matrix. Omit the flag only with the real
+declared SDK provenance capability prepared. A missing capability must never
+silently downgrade a requested proof.
+
 The [authored standalone repair history](https://github.com/docxology/template_redacted_report/blob/669131e7b962a21ba5d85c2483dcd2d05566ccc0/CHANGELOG.md#L11-L24)
 records why unrelated `PROJECT_ROOT.parents[2]` bootstrap insertion was removed.
 Preserve that startup boundary in both development-proof entry points; the old

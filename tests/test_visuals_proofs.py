@@ -16,6 +16,8 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -423,6 +425,65 @@ def test_verifier_accepts_real_pdfs_and_real_hash_manifests(stego_complete_dir: 
     assert summary["pdf_count"] == 32
     assert summary["hash_manifest_count"] == 16
     assert summary["kmyth_sidecar_count"] == 0
+
+
+def test_verifier_cli_requires_explicit_base_only_selection(
+    base_variants_dir: tuple[Path, dict[str, object]],
+) -> None:
+    base_dir, _ = base_variants_dir
+    script = PROJECT_ROOT / "scripts" / "verify_dev_variants.py"
+    command = [sys.executable, "-I", str(script), "--input-dir", str(base_dir)]
+    default = subprocess.run(command, capture_output=True, text=True, timeout=60)
+    assert default.returncode == 1, default.stderr
+    assert any("missing expected files" in error for error in json.loads(default.stdout)["errors"])
+
+    command.append("--no-steganography")
+    plain = subprocess.run(command, capture_output=True, text=True, timeout=60)
+    assert plain.returncode == 0, plain.stderr or plain.stdout
+    result = json.loads(plain.stdout)
+    assert result["valid"] and result["require_steganography"] is False
+    assert result["pdf_count"] == 16 and result["hash_manifest_count"] == 0
+
+    conflict = subprocess.run(
+        [*command, "--require-kmyth-sidecars"], capture_output=True, text=True, timeout=60
+    )
+    assert conflict.returncode == 2
+    assert "--require-kmyth-sidecars" in conflict.stderr and "--no-steganography" in conflict.stderr
+
+
+def test_plain_cli_round_trip_preserves_full_matrix(tmp_path: Path, stego_complete_dir: Path) -> None:
+    """Exercise both documented commands without exposing the tracked proofs to writes."""
+    full = shutil.copytree(stego_complete_dir, tmp_path / "output/dev/redaction_variants")
+    before = {path.name: _digest(path, "sha256") for path in full.iterdir()}
+    assert len(before) == 49
+    for folder in ("scripts", "data"):
+        (tmp_path / folder).mkdir()
+    for path in ("scripts/generate_dev_variants.py", "scripts/verify_dev_variants.py", "data/example_segments.json"):
+        shutil.copyfile(PROJECT_ROOT / path, tmp_path / path)
+    shutil.copytree(PROJECT_ROOT / "src/redacted_report", tmp_path / "src/redacted_report")
+
+    def run(script: str, option: str) -> subprocess.CompletedProcess[str]:
+        args = [f"scripts/{script}_dev_variants.py", "--no-steganography", option, "output/dev/plain"]
+        for guide in ("README.md", "docs/commands.md"):
+            assert " ".join(args) in (PROJECT_ROOT / guide).read_text(encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-I", *args], cwd=tmp_path, capture_output=True, text=True, timeout=60
+        )
+
+    generated = run("generate", "--output-dir")
+    assert generated.returncode == 0, generated.stderr
+    assert json.loads(generated.stdout)["variant_count"] == 16
+    verified = run("verify", "--input-dir")
+    assert verified.returncode == 0, verified.stderr or verified.stdout
+    summary = json.loads(verified.stdout)
+    assert summary["valid"] and summary["pdf_count"] == 16 and summary["hash_manifest_count"] == 0
+    assert {path.name: _digest(path, "sha256") for path in full.iterdir()} == before
+
+    extra = next(full.glob("*.hashes.json"))
+    shutil.copyfile(extra, tmp_path / "output/dev/plain" / extra.name)
+    mixed = run("verify", "--input-dir")
+    assert mixed.returncode == 1
+    assert f"unexpected files: {extra.name}" in json.loads(mixed.stdout)["errors"]
 
 
 def test_verifier_requires_explicit_base_only_selection(

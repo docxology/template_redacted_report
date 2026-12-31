@@ -26,7 +26,13 @@ def main() -> int:
         action="store_true",
         help="Rasterize page 1 of every generated PDF with pdftoppm.",
     )
-    parser.add_argument(
+    proofs = parser.add_mutually_exclusive_group()
+    proofs.add_argument(
+        "--no-steganography",
+        action="store_true",
+        help="Verify only the base PDFs generated with --no-steganography.",
+    )
+    proofs.add_argument(
         "--require-kmyth-sidecars",
         action="store_true",
         help="Require both Kmyth .ski sidecars for every variant.",
@@ -36,6 +42,7 @@ def main() -> int:
     result = verify_dev_variant_outputs(
         args.input_dir,
         render_smoke=args.render_smoke,
+        require_steganography=not args.no_steganography,
         require_kmyth_sidecars=args.require_kmyth_sidecars,
     )
     print(json.dumps(result, indent=2, sort_keys=True))

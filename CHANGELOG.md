@@ -34,6 +34,11 @@ and documentation completion.
   artifact writer.
 - `manuscript/config.yaml.example` paper date synced to the live config.
 
+### Fixed
+
+- `verify_dev_variants.py --no-steganography` verifies the plain PDF matrix.
+  Default verification still requires provenance proofs and hash manifests.
+
 ## [0.2.0] - 2026-12-26
 
 ### Changed
